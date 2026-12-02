@@ -1,0 +1,70 @@
+@host = http://localhost:5123
+
+### 1. Реєстрація
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "Password123!",
+  "fullName": "Test Student"
+}
+
+### -> Відкрий http://localhost:8025, скопіюй посилання з 1-го листа і перейди по ньому (або встав нижче):
+GET {{host}}/auth/confirm-email?userId=СЮДИ_USER_ID&token=СЮДИ_TOKEN
+
+### 2. Вхід (зберігає cookie в клієнті)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "Password123!"
+}
+
+### 3. Ініціювання зміни email (має повернути 200 OK)
+POST {{host}}/account/change-email
+Content-Type: application/json
+
+{
+  "newEmail": "new.student@example.com"
+}
+
+### -> Відкрий Mailpit (2-й лист), перейди за посиланням зміни пошти:
+GET {{host}}/account/confirm-email-change?userId=СЮДИ_USER_ID&newEmail=new.student%40example.com&token=СЮДИ_TOKEN
+
+### 4. Запит скидання пароля (для нової пошти!)
+POST {{host}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "new.student@example.com"
+}
+
+### 5. Скидання пароля (візьми userId і token з 3-го листа в Mailpit)
+POST {{host}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "userId": "СЮДИ_USER_ID",
+  "token": "СЮДИ_TOKEN",
+  "newPassword": "NewPassword123!"
+}
+
+### 6. Повторна спроба використати той самий токен скидання -> очікуємо 400 Bad Request
+POST {{host}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "userId": "СЮДИ_USER_ID",
+  "token": "СЮДИ_TOKEN",
+  "newPassword": "AnotherPassword123!"
+}
+
+### 7. Зачекай 6 секунд після кроку 5 і виконай захищений запит зі старими cookies -> очікуємо 401 Unauthorized
+POST {{host}}/account/change-phone
+Content-Type: application/json
+
+{
+  "newPhone": "+380501234567"
+}

@@ -1,0 +1,12 @@
+bin/
+obj/
+
+.vs/
+.vscode/
+.idea/
+
+appsettings.*.local.jsons
+
+identity-email-demo.db
+identity-email-demo.db-shm
+identity-email-demo.db-wal
